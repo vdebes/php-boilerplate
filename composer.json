@@ -9,6 +9,11 @@
             "email": "github.com.rmec5@passmail.net"
         }
     ],
+    "autoload": {
+        "psr-4": {
+            "vdebes\\phpboilerplate\\": "src"
+        }
+    },
     "require": {},
     "require-dev": {
     }
