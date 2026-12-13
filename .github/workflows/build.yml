@@ -1,21 +1,19 @@
-on: [push]
+name: Build
+
+on:
+  push:
+  pull_request:
+
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Run the container as the runner user
+        run: echo "UID=$(id -u)" >> "$GITHUB_ENV" && echo "GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Build the PHP image
+        run: docker compose build
       - name: Install dependencies
-        uses: "php-actions/composer@v6"
-        env:
-          COMPOSER: "composer.json"
-        with:
-          dev: yes
-          php_version: "5.6.40"
-          version: "2.2"
-          args: "--ignore-platform-reqs --optimize-autoloader"
-      - name: Assess quality
-        run: composer run pre-push
-      - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        run: docker compose run --rm -T php composer install --no-interaction --no-progress --no-scripts
+      - name: Format, lint, analyze, test
+        run: docker compose run --rm -T php composer run check

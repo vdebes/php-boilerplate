@@ -1,0 +1,7 @@
+#:schema https://mago.carthage.software/1.66.2/schema.json
+version = "1"
+php-version = "8.6"
+
+[source]
+paths = ["src", "tests", "index.php"]
+includes = ["vendor"]

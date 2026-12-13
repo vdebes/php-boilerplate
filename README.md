@@ -1,31 +1,47 @@
 PHP-boilerplate
 ===============
 ![Build](https://github.com/vdebes/php-boilerplate/actions/workflows/build.yml/badge.svg)
-[![Coverage](https://codecov.io/gh/vdebes/php-boilerplate/graph/badge.svg?token=G1LTFUQS66)](https://codecov.io/gh/vdebes/php-boilerplate)
 
-A starting point for a coding dojo or a small personal project. There is no web framework included, but most of the 
-quality assessment tools I use on a daily basis.
+A minimal starting point for a coding dojo or a small personal project: no framework, just PHP in Docker,
+a SQLite database for integration tests, [Mago](https://mago.carthage.software/) as the toolchain and
+[PHPUnit](https://phpunit.de/) for tests.
 
-Commands to get started
------------------------
-In a terminal, to create a new project :
-
-```composer create-project vdebes/php-boilerplate myApp --remove-vcs ``` 
-
-Tests
+Stack
 -----
-* Unit testing with [PHP-Unit](https://github.com/sebastianbergmann/phpunit) ran at pre-commit, can be run with coverage
- generation with ```composer run test-coverage```
+* PHP 8.6 (official `php:8.6-cli` image) with Composer
+* SQLite through `pdo_sqlite`, no database server to run
+* Mago 1.66: formatter, linter and static analyzer in a single binary
+* PHPUnit 13
 
-Static analysis
+Getting started
 ---------------
-* Static analysis with [PHPStan](https://github.com/phpstan/phpstan) ran at pre-commit
+Click **Use this template** on GitHub, or clone the repository, then:
 
-Quality metrics
----------------
-* Project quality with [PHPInsights](https://github.com/nunomaduro/phpinsights) ran at pre-push
+```sh
+docker compose build
+docker compose run --rm php composer install
+```
 
-Coding standards
-----------------
-* Codestyle checker and fixer with [PHP-CS-Fixer](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer) ran at pre-commit, some
- errors can be fixed with ```composer run csfix```
+`composer install` also installs a Git pre-commit hook that runs the full check.
+
+Make it yours
+-------------
+Rename the package (`name`), the `vdebes\phpboilerplate` namespace and the author in `composer.json`,
+then in `src/`, `tests/` and `index.php`, and run `composer dump-autoload`.
+
+Commands
+--------
+All commands run inside the container: `docker compose run --rm php composer run <command>`.
+
+| Command   | What it does                                       |
+|-----------|----------------------------------------------------|
+| `test`    | Runs the unit and integration test suites          |
+| `fmt`     | Formats the code with Mago                         |
+| `lint`    | Lints the code with Mago                           |
+| `analyze` | Runs Mago's static analysis                        |
+| `check`   | Format check, lint, analysis and tests (CI, hook)  |
+
+Database
+--------
+Tests use an in-memory SQLite database (`sqlite::memory:`), so each test starts from an empty database.
+The application itself gets `DATABASE_DSN=sqlite:/app/var/app.sqlite` from `compose.yaml`; the `var/` folder is not versioned.

@@ -1,1 +1,2 @@
-composer run pre-commit
+#!/bin/sh
+exec docker compose run --rm -T php composer run check
